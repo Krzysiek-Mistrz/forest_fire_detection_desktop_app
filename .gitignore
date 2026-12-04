@@ -1,0 +1,3 @@
+.pixi/
+__pycache__/
+data/forest_fire.db
