@@ -1,0 +1,26 @@
+# Ustawienia backendu. Zmiany działają po restarcie programu.
+
+dongle:
+  port: auto              # auto: /dev/serial/by-id/usb-1a86_* albo /dev/ttyACM0; na Windows np. COM3
+  baud_rate: 115200
+
+map:                      # środek mapy (HOME) i siatka; frontend dostaje je przez API
+  home_lat: 50.0645
+  home_lon: 19.9074
+  cell_area_m2: 1000000
+  grid_radius: 6
+
+rules:                    # wartości startowe, do ustalenia z zespołem
+  elevated_temp_c: 45     # od tej temperatury: poziom 2 (umiarkowane ryzyko)
+  fire_temp_c: 55         # dym i co najmniej tyle stopni: poziom 4 (pożar)
+  flame_confirm_s: 150    # płomień w dwóch raportach w tym czasie: pożar
+  fire_hold_s: 600        # tyle sekund strefa zostaje czerwona po ostatnim raporcie z pożarem
+  offline_after_s: 180    # tyle sekund ciszy: poziom 5 (awaria)
+
+database:
+  path: data/forest_fire.db
+
+server:
+  host: 127.0.0.1         # 0.0.0.0, jeśli stronę ma otworzyć telefon instalatora
+  port: 8000
+  frontend_dir: .         # gdzie leżą index.html, style.css i src/ (po porządkach: frontend)

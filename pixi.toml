@@ -1,0 +1,14 @@
+[workspace]
+name = "forest-watch"
+channels = ["conda-forge"]
+platforms = ["linux-64", "win-64", "osx-arm64"]
+
+[dependencies]
+python = "3.12.*"
+pyserial = "3.5.*"     # odbiór z dongla
+pyyaml = "6.*"         # settings.yaml
+pytest = "*"           # testy
+
+[tasks]
+app = "python -m backend"
+test = "python -m pytest -q tests"
