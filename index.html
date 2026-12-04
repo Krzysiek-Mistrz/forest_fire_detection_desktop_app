@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1420" />
+  <meta name="description" content="Forest sensor coverage and fire-risk monitoring dashboard." />
+  <title>Forest Watch — Forest Monitoring</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Forest Watch home">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">FOREST<span>WATCH</span><small>FOREST SENSOR NETWORK</small></span>
+      </a>
+      <div class="server-state">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Connecting to API...</span>
+        <span class="top-divider"></span>
+        <span class="local-label">LOCAL SERVER</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <div class="intro">
+          <p class="eyebrow">FOREST / OPERATIONS</p>
+          <h1>Overview</h1>
+          <p class="intro-copy">The grid covers the entire area. White cells indicate locations without installed equipment.</p>
+        </div>
+
+        <section class="coverage-card" aria-labelledby="coverageHeading">
+          <div class="card-kicker"><span class="live-pulse"></span> MONITORED AREA</div>
+          <h2 id="coverageHeading" class="coverage-value">—</h2>
+          <p class="coverage-caption" id="coverageCaption">Calculating coverage...</p>
+          <div class="coverage-rule"></div>
+          <div class="coverage-foot"><span>Area per hexagon</span><strong id="cellAreaLabel">—</strong></div>
+        </section>
+
+        <section class="metric-grid" aria-label="Zone statistics">
+          <article class="metric-card fire-card">
+            <div class="metric-top"><span class="metric-icon fire-icon">!</span><span class="metric-label">FIRE DETECTED</span></div>
+            <strong id="fireCount">—</strong>
+            <span class="metric-description">level 4 zones</span>
+          </article>
+          <article class="metric-card risk-card">
+            <div class="metric-top"><span class="metric-icon risk-icon">↗</span><span class="metric-label">FIRE RISK</span></div>
+            <strong id="riskCount">—</strong>
+            <span class="metric-description">level 2 or 3 zones</span>
+          </article>
+          <article class="metric-card outage-card">
+            <div class="metric-top"><span class="metric-icon outage-icon">×</span><span class="metric-label">DEVICE FAILURES</span></div>
+            <strong id="outageCount">—</strong>
+            <span class="metric-description">level 5 · excluded from area</span>
+          </article>
+          <article class="metric-card total-card">
+            <div class="metric-top"><span class="metric-icon total-icon">⌁</span><span class="metric-label">SENSORS INSTALLED</span></div>
+            <strong id="sensorCount">—</strong>
+            <span class="metric-description">levels 1–5, including failures</span>
+          </article>
+        </section>
+
+        <section class="panel legend-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">STATUS CLASSIFICATION</p><h2>Legend</h2></div>
+            <span class="panel-index">01</span>
+          </div>
+          <div class="legend-list">
+            <div class="legend-item"><span class="swatch level-0"></span><span><b>0</b> No equipment installed</span></div>
+            <div class="legend-item"><span class="swatch level-1"></span><span><b>1</b> Sensor online · no risk</span></div>
+            <div class="legend-item"><span class="swatch level-2"></span><span><b>2</b> Moderate fire risk</span></div>
+            <div class="legend-item"><span class="swatch level-3"></span><span><b>3</b> Elevated fire risk</span></div>
+            <div class="legend-item"><span class="swatch level-4"></span><span><b>4</b> Fire detected</span></div>
+            <div class="legend-item"><span class="swatch level-5"></span><span><b>5</b> Device failure</span></div>
+          </div>
+          <p class="legend-note">White cells fill the entire grid and indicate no installed equipment. Green cells indicate an operational sensor with no detected fire risk. Blue cells indicate a device failure and are excluded from monitored area.</p>
+        </section>
+
+        <section class="panel reference-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">REFERENCE LOCATION</p><h2>HOME</h2></div>
+            <span class="home-status"><span></span> GRID ORIGIN</span>
+          </div>
+          <div class="coordinate-list">
+            <div class="coordinate-row"><span>Latitude</span><strong id="homeLat">50.0645</strong></div>
+            <div class="coordinate-row"><span>Longitude</span><strong id="homeLon">19.9074</strong></div>
+          </div>
+        </section>
+
+        <div class="sidebar-bottom">
+          <div class="update-line"><span>LAST UPDATED</span><strong id="lastUpdated">—</strong></div>
+          <div class="api-line"><span class="api-dot"></span> API <code>/api/summary</code></div>
+        </div>
+      </aside>
+
+      <section class="map-area" aria-label="Forest monitoring map">
+        <div class="map-header">
+          <div>
+            <p class="eyebrow">SPATIAL VIEW / 01</p>
+            <h2>Forest Zone Map</h2>
+            <p class="map-subtitle">White cells have no equipment. Click any hexagon to inspect its status.</p>
+          </div>
+          <button class="reset-button" id="resetViewBtn" type="button" title="Reset map view"><span>⌖</span> HOME</button>
+        </div>
+        <div class="map-frame">
+          <div id="map" role="application" aria-label="Interactive hexagonal forest monitoring map"></div>
+          <div class="map-chip"><span class="live-pulse"></span> LIVE MAP</div>
+          <div class="map-scale-chip" id="mapScaleLabel">HEXAGON · 1,000,000 m²</div>
+          <div class="map-empty" id="mapEmpty" hidden>No zones to display.</div>
+        </div>
+        <div class="map-footer">
+          <span><b id="gridCellCount">0</b> cells in full grid</span>
+          <span><b id="mapZoneCount">0</b> configured zone entries</span>
+          <span class="footer-sync"><i></i> API SYNC</span>
+        </div>
+        <div class="map-disclaimer">Demonstration prototype. Status values are sample data, not real fire detections.</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
